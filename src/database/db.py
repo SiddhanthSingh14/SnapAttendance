@@ -2,24 +2,21 @@ from src.database.config import supabase
 import bcrypt
 
 
-
 def hash_pass(pwd):
     return bcrypt.hashpw(pwd.encode(), bcrypt.gensalt()).decode()
+
 
 def check_pass(pwd, hashed):
     return bcrypt.checkpw(pwd.encode(), hashed.encode())
 
 
 def check_teacher_exists(username):
-    # Check for unique username, returns false when username is already taken
     response = supabase.table("teachers").select("username").eq("username", username).execute()
-    return len(response.data) > 0 
-
+    return len(response.data) > 0
 
 
 def create_teacher(username, password, name):
-
-    data = { "username" : username, "password": hash_pass(password), "name": name}
+    data = {"username": username, "password": hash_pass(password), "name": name}
     response = supabase.table("teachers").insert(data).execute()
     return response.data
 
@@ -60,7 +57,7 @@ def get_teacher_subjects(teacher_id):
         sub['total_classes'] = unique_sessions
 
 
-        sub.pop('subject_student', None)
+        sub.pop('subject_students', None)
         sub.pop('attendance_logs', None)
 
     return subjects
